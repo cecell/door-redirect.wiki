@@ -87,4 +87,4 @@ If you swapped the two, the plain entry would always win.
 
 ## Finding conflicts
 
-`dr check-conflicts` lists every patch file that has entries for a door. When you register a door and a destination in game, DoorRedirect also warns when another entry for the same door goes to nearly the same place (within 300 units). Both are information only. Nothing is blocked. See [[Console commands]].
+`dr conflicts` lists every patch file that has entries for a door. When you register a door and a destination in game, DoorRedirect also warns when another entry for the same door goes to nearly the same place (within 300 units). Both are information only. Nothing is blocked. See [[Console commands]].

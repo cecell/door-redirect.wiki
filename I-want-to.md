@@ -45,10 +45,10 @@ Use a CRC condition (a fingerprint of the plugin file). `IS-CRC:1A2B3C4D~Bar.esp
 Select the door in the console and run:
 
 ```
-dr check-conflicts
+dr conflicts
 ```
 
-With nothing selected, run it, close the console and walk through the door. You are brought back to where you stood. Or name the door: `dr check-conflicts 0x16072~Skyrim.esm`
+With nothing selected, run it, close the console and walk through the door. You are brought back to where you stood. Or name the door: `dr conflicts 0x16072~Skyrim.esm`
 
 Output:
 
@@ -57,6 +57,22 @@ DR: Patch files with entries for door 0x16072~Skyrim.esm:
 2 - MyPatch
 1 - OtherPatch
 ```
+
+## Make NPCs use my changes right away
+
+NPCs keep a route they have already planned until they plan again, and `dr reload` does not change it. Select an NPC in the console and run:
+
+```
+dr replan
+```
+
+or make every loaded NPC plan again:
+
+```
+dr replan all
+```
+
+See [[Console commands]].
 
 ## Edit a patch file by hand
 

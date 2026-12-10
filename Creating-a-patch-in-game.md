@@ -20,10 +20,10 @@ dr patch MyPatch
 ```
 
 ```
-DR: patch registration for patch-filename: MyPatch ready. Next, run: 'dr add-door' or 'dr help' for more options.
+DR: Patch registration ready for patch-filename: "MyPatch". Next, run: 'dr add-door' or 'dr help' for more options.
 ```
 
-This chooses `Data\DoorRedirect\MyPatch_DOOR.ini`. The file does not have to exist yet. You can add `_DOOR.ini` yourself; it is removed for you. File names cannot contain characters Windows does not allow (like `/ \ : * ? " < > |`). If so:
+This chooses `Data\DoorRedirect\MyPatch_DOOR.ini`. The file does not have to exist yet. `dr write-patch` saves to that file and adds `_DOOR.ini` itself, so give only the name. If you type `_DOOR` or `_DOOR.ini` (any case) at the end, it is removed for you. File names cannot contain characters Windows does not allow (like `/ \ : * ? " < > |`). If so:
 
 ```
 DR: Invalid patch filename.
@@ -38,8 +38,8 @@ dr list-patches
 ```
 DR: Run 'dr patch --<line-number>--' to use filename
 DR: Run 'dr open-file --<line-number>--' to open it in your editor
-1. 01_Whiterun
-2. MyPatch
+1. 01_Whiterun        (2 entries)
+2. MyPatch        (1 entry)
 Page 1 of 1. 'dr list-patches next|prev|<page>'
 ```
 
@@ -78,7 +78,7 @@ dr add-door
 ```
 
 ```
-DR: Registration:: 1. Select a door and run 'dr add-door' again, 2. close console and activate or walk through a door or run 'dr help' for more options.
+DR: Registration:: You can 1. Select a door and run 'dr add-door' again, or 2. close console and activate or walk through a door or run 'dr help' for more options.
 ```
 
 Close the console and use the door (activate it, or walk through an automatic one). The door is **not** used. You get one normal loading screen and come back to the spot where you stood when you ran the command. Then you see:
@@ -87,7 +87,7 @@ Close the console and use the door (activate it, or walk through an automatic on
 DR: Door 0x16072~Skyrim.esm registered. Move to destination position and run 'dr set-destination' or 'dr help' for more options.
 ```
 
-(also as an on-screen notification). Changed your mind? `dr cancel`:
+(also as an on-screen notification, shown a moment after the loading screen has closed). Changed your mind? `dr cancel`:
 
 ```
 DR: Door registration canceled. Run 'dr add-door' to start registration or 'dr help' for more options.
@@ -141,14 +141,17 @@ Go to where the door should lead. Stand on the exact spot, facing the way you wa
 dr set-destination
 ```
 
-`dr set-dest` and `dr add-destination` do the same thing.
+`dr set-dest` does the same thing.
 
 ```
-DR: Position of x:-125.10;y:-1101.70;z:68.00, in
-CELL-edid:WhiterunBanneredMare:0x9712~Skyrim.esm. Now run 'dr write-patch' to complete and write the patch. Type dr help for other options.
+DR: Destination registered:
+Position: x:-125.10;y:-1101.70;z:68.00
+Heading: x:0.00;y:0.00;z:90.00
+CELL-edid:WhiterunBanneredMare:0x9712~Skyrim.esm
+Run 'dr write-patch' to save the entry or 'dr help' for more options.
 ```
 
-For an outdoor spot, a second line names the worldspace (`WRLD-edid:Tamriel:0x3C~Skyrim.esm`). If you have not registered a door yet you also see:
+Heading is your facing in degrees: x is the tilt (looking up or down), y is always 0.00 (actors have no roll) and z is the compass heading. For an outdoor spot, a line naming the worldspace (`WRLD-edid:Tamriel:0x3C~Skyrim.esm`) follows the cell line. If you have not registered a door yet you also see:
 
 ```
 NOTE: No DOOR is registered yet! Travel to door and run 'dr add-door'
@@ -163,13 +166,13 @@ If you are floating more than 100 units above the ground:
 ```
 DR: Current z-pos: 350.00 appears too high.
    1. Run command again to set destination to recommended safe z-pos of: 71.00 or
-   2. run 'dr add-destination force' to force-set this position.
+   2. run 'dr set-destination force' to force-set this position.
 ```
 
 Run `dr set-destination` again straight away (stay where you are) to use the suggested height. If there is no ground below you at all:
 
 ```
-DR: Current z-pos: 350.00 appears too high and there is no ground below. Move and run again, or run 'dr add-destination force' to force-set this position.
+DR: Current z-pos: 350.00 appears too high and there is no ground below. Move and run again, or run 'dr set-destination force' to force-set this position.
 ```
 
 ### The "not on navmesh" check
@@ -177,7 +180,7 @@ DR: Current z-pos: 350.00 appears too high and there is no ground below. Move an
 NPCs walk on navmesh. A spot with no navmesh can make NPCs get stuck:
 
 ```
-DR: Current position not on a NAVM triangle. This causes NPC_ movement issues and possibly other unpredictable behavior. Move to a different pos and run 'dr navm-check' or run 'dr add-destination force' to force-set this position.
+DR: Current position not on a NAVM triangle. This causes NPC_ movement issues and possibly other unpredictable behavior. Move to a different pos and run 'dr navm-check' or run 'dr set-destination force' to force-set this position.
 ```
 
 Move a step and try again. `dr navm-check` tells you without registering anything:
@@ -235,7 +238,7 @@ DR: Patch for door 'Skyrim.esm':'0x16072' appended to patch file: 'MyPatch'
 DR: This entry is now used for door 0x16072~Skyrim.esm: MyPatch_DOOR.ini line 4.
 ```
 
-The redirect works **right away**. Walk through the door and see.
+The redirect works **right away** for you. Walk through the door and see. NPCs that have already planned a route keep it until they plan again: select one and run `dr replan` (or `dr replan all`) to make them use your change now.
 
 If an earlier entry for that door wins instead, you are told:
 

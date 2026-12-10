@@ -48,7 +48,7 @@ At the end of loading the log has a summary: how many files and entries were rea
 
 1. Run `dr reload`. It prints how many doors are redirected.
 2. Read the log for your entry's line.
-3. Check the entry is not beaten by an earlier one ([[Load order and precedence]]). `dr check-conflicts` lists every patch file that has entries for the door.
+3. Check the entry is not beaten by an earlier one ([[Load order and precedence]]). `dr conflicts` lists every patch file that has entries for the door.
 4. For a JSON rule: is `doorPosition` right? The door may be somewhere else. Is `who` right?
 5. Set `bTrace = 1` and use the door again. The log says why it did not apply.
 6. On a game version the plugin does not recognise, all doors stay vanilla and the log says so.
@@ -73,7 +73,16 @@ The "Door to ..." text still names the original destination. This is a known lim
 - Use `safe` placement. See [[Placement modes]].
 - Since 0.3 route planning follows your rule (`bPlannerHook = 1`, the default), but only if there is navmesh at the destination. If there is none, the log says `planner: door ...: no navmesh at the destination` (once per door) and NPCs will not path through that door at all.
 - An NPC going to a place **inside** the interior behind a redirected door may still plan through that door: see "Return doors" below.
-- A route planned before a change (before `dr reload`, or before you installed the plugin on an existing save) is kept until the NPC plans again.
+- A route planned before a change (before `dr reload`, or before you installed the plugin on an existing save) is kept until the NPC plans again. `dr reload` does not change it; `dr replan` (select the NPC) or `dr replan all` does.
+- With `bTrace = 1` the log also shows where an NPC is 1 s and 3 s after a redirected door (its cell, position, whether its 3D is loaded, whether it is disabled) next to where the rule sent it.
+
+## NPCs keep an old route
+
+NPCs keep a route they already planned until they plan again. `dr reload` doesn't change it, while `dr replan` (or waiting) does. See [[Console commands]].
+
+## An NPC came through the door with me, with no door use in the log
+
+An NPC who is talking to you, or head-tracking you, when you go through a door comes along with you. They arrive at your destination (the redirected one), and the log shows no door use for them. Some comments start quests (for example Dawnguard's), so they need to finish.
 
 ## Return doors
 
