@@ -72,9 +72,9 @@ The "Door to ..." text still names the original destination. This is a known lim
 - Check the spot with `dr navm-check`. NPCs need navmesh. See [[Creating a patch in game]].
 - Use `safe` placement. See [[Placement modes]].
 - Since 0.3 route planning follows your rule (`bPlannerHook = 1`, the default), but only if there is navmesh at the destination. If there is none, the log says `planner: door ...: no navmesh at the destination` (once per door) and NPCs will not path through that door at all.
-- An NPC going to a place **inside** the interior behind a redirected door may still plan through that door: see "Return doors" below.
+- An NPC going to a place **inside** the interior behind a redirected door: since 0.5 a backwards route through that interior's exit door is dropped when its partner is redirected elsewhere, but far-away NPCs do not yet route *into* it through your door. See "Return doors" below.
 - A route planned before a change (before `dr reload`, or before you installed the plugin on an existing save) is kept until the NPC plans again. `dr reload` does not change it; `dr replan` (select the NPC) or `dr replan all` does.
-- With `bTrace = 1` the log also shows where an NPC is 1 s and 3 s after a redirected door (its cell, position, whether its 3D is loaded, whether it is disabled) next to where the rule sent it.
+- With `bTrace = 1` the log also shows where an NPC is 1 s and 3 s after a redirected door (its cell and cellState, position, process level, whether its 3D is loaded, whether it is disabled) next to where the rule sent it. Since 0.5 it also has `door use before:` / `door use after:` lines for each NPC use of a door with a rule (or whose linked door has one), and `ghost door:` lines when the vanilla partner door of a redirected door is animated within 5 s of such a use. They are diagnostics only.
 
 ## NPCs keep an old route
 
@@ -86,9 +86,16 @@ An NPC who is talking to you, or head-tracking you, when you go through a door c
 
 ## Return doors
 
-A redirect is one way, and that includes route planning. When an NPC plans a trip to a goal inside an interior X, the game also searches backwards from X through X's own exit door (the partner of the door you redirected). That door still leads to the redirected door, so the NPC may plan to enter X through it, arrive at your new destination instead, and plan again.
+A redirect is one way, and that includes route planning. When an NPC plans a trip to a goal inside an interior X, the game also searches backwards from X through X's own exit door D (the partner of the door L you redirected). D still leads to L, so before 0.5 the NPC could plan to enter X through L, arrive at your new destination instead, and plan again (a loop).
 
-At game start the log has one line for each such door: `door ... redirected; its vanilla partner ... still leads back to ...`. If NPCs should not plan into X through it, register the partner door as well (see [[Creating a patch in game]]).
+**Since 0.5** the planner ignores that backwards route when L is redirected (for NPCs, `who` `all` or `npcs`) to a place other than D's cell. The log (with `bTrace = 1`) says `planner (reverse): door D: entry door L is redirected to ...: route through it dropped`, at most once per door per 10 s. In that backwards search D's own rule is never applied, and a rule with `who: "player"` never counts. `bPlannerReverse = 0` in `DoorRedirect.ini` turns this off (read at game start).
+
+What is left:
+
+- Still give the partner door D a rule if NPCs should use it to leave X and arrive where you want, and so the forward planner knows where it leads (see [[Creating a patch in game]]).
+- The route is dropped, not replaced: an NPC far away whose goal is inside X will not plan a way in through your redirected door (making it an entry into X is not done yet). If X has no other way in, the NPC idles or fails to path, which is the game's normal behaviour for an unreachable goal.
+
+At game start the log still has one line for each redirected door whose vanilla partner has no rule: `door ... redirected; its vanilla partner ... still leads back to ...`.
 
 ## I arrive facing the wrong way
 
