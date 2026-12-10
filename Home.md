@@ -60,6 +60,7 @@ Step by step with all the messages: [[Creating a patch in game]].
 
 ## Known limits
 
-- NPCs choosing a route may still assume the door's old destination. An NPC that walks through a redirected door still ends up at the new place.
+- Since 0.3 NPCs plan their routes through a redirected door to its new destination (the destination needs navmesh). One gap remains: an NPC choosing a route **into** the interior behind a redirected door may still plan through that door, because the interior's own exit door still leads back to it. Give that partner door a rule too. See [[Troubleshooting and FAQ]] ("Return doors").
+- Followers and your horse need nothing special: they are placed by the same navmesh snap DoorRedirect already replaces.
 - The game preloads interiors that nearby doors lead to. A redirected destination is not preloaded, so its loading screen may take a little longer.
 - The "Door to ..." prompt still shows the original destination name.

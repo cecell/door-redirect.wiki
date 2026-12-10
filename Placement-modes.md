@@ -46,6 +46,10 @@ An NPC is first put at the navmesh snap of your point. The final spot is then fi
 
 If the NPC has moved more than 128 units away from that point by then, it is **left alone**. Once fixed, the NPC is not moved again.
 
+### How NPCs plan the trip (0.3)
+
+Before an NPC walks through a redirected door, the game's route planner asks the door where it leads. DoorRedirect answers with your destination, so the NPC plans for the place it will really arrive at. For that the planner needs **navmesh at your point** (use `dr navm-check`). If there is none, the planner drops that door as a route and the NPC will not path through it. A rule for the player only (`who: "player"`) does not change NPC routes. `bPlannerHook = 0` in `DoorRedirect.ini` turns this off.
+
 ## Which should I pick?
 
 - Not sure: leave it as `navmesh`.

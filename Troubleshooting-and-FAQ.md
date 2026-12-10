@@ -71,7 +71,15 @@ The "Door to ..." text still names the original destination. This is a known lim
 
 - Check the spot with `dr navm-check`. NPCs need navmesh. See [[Creating a patch in game]].
 - Use `safe` placement. See [[Placement modes]].
-- NPC route planning still follows the door's original link. An NPC walking through a redirected door ends up at the new place, but may plan as if it went to the old one.
+- Since 0.3 route planning follows your rule (`bPlannerHook = 1`, the default), but only if there is navmesh at the destination. If there is none, the log says `planner: door ...: no navmesh at the destination` (once per door) and NPCs will not path through that door at all.
+- An NPC going to a place **inside** the interior behind a redirected door may still plan through that door: see "Return doors" below.
+- A route planned before a change (before `dr reload`, or before you installed the plugin on an existing save) is kept until the NPC plans again.
+
+## Return doors
+
+A redirect is one way, and that includes route planning. When an NPC plans a trip to a goal inside an interior X, the game also searches backwards from X through X's own exit door (the partner of the door you redirected). That door still leads to the redirected door, so the NPC may plan to enter X through it, arrive at your new destination instead, and plan again.
+
+At game start the log has one line for each such door: `door ... redirected; its vanilla partner ... still leads back to ...`. If NPCs should not plan into X through it, register the partner door as well (see [[Creating a patch in game]]).
 
 ## I arrive facing the wrong way
 
