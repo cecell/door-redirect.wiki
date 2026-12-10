@@ -1,1 +1,65 @@
-Welcome to the door-redirect wiki!
+# DoorRedirect
+
+DoorRedirect is an SKSE plugin for Skyrim Anniversary Edition. It changes **where a load door takes you** (and NPCs). You do not edit any plugin, and you do not touch the navmesh.
+
+A "load door" is a door with a loading screen, like the front door of a house or inn.
+
+> **Status: in testing.** DoorRedirect is not released yet. Please try it and tell us what you find. Feedback is very welcome: open an issue on the [Issues](https://github.com/cecell/door-redirect/issues) page. Bug reports, confusing wiki text and "I wish it could..." ideas are all useful.
+
+## What it does
+
+You say: "when someone uses *this* door, they arrive *there* instead." "There" can be a spot inside any interior cell, or any spot outside in a worldspace. You can also:
+
+- choose the direction the player faces on arrival,
+- make a redirect apply only when another mod is (or is not) installed,
+- make a redirect apply only to the player, or only to NPCs,
+- ask for a safe landing spot, so nobody arrives inside a wall.
+
+You can build redirects **inside the game** with console commands, or write them **by hand** in a small text file.
+
+## What you need
+
+- Skyrim Anniversary Edition. So far it has been built and tested on 1.7.104 only.
+- [SKSE](https://skse.silverlock.org/)
+- Address Library for SKSE Plugins
+- Optional: po3's Tweaks. It is only needed if you want to name door references by editor ID (`edid:`). See [[Patch file format]].
+
+## Install
+
+1. Install DoorRedirect with your mod manager (or copy the files into `Skyrim Special Edition\Data`).
+2. You should end up with `Data\SKSE\Plugins\DoorRedirect.dll` and `Data\SKSE\Plugins\DoorRedirect.ini`.
+3. Start the game through SKSE.
+
+## Uninstall
+
+Remove the DoorRedirect files. All doors go back to normal. Your patch files (in `Data\DoorRedirect\`) stay on disk, but nothing reads them without the plugin.
+
+## Quick start: your first redirect in 5 steps
+
+Open the console with `~`.
+
+1. Choose a patch file name: `dr patch MyPatch`
+2. With the console open, click a load door to select it and run `dr add-door`. (Or run it with nothing selected, close the console and walk through the door: the door is registered and you are brought back to where you stood.)
+3. Go to where the door should lead. Stand where you want to arrive, facing the way you want to face, and run `dr set-destination`
+4. Run `dr write-patch my first redirect`
+5. Walk through the door. It takes effect at once; no restart needed.
+
+Step by step with all the messages: [[Creating a patch in game]].
+
+## Pages
+
+- [[I want to]]: a task index. Start here if you know what you want.
+- [[Creating a patch in game]]: the full in-game flow.
+- [[Console commands]]: every `dr` command.
+- [[Patch file format]]: writing patch files by hand.
+- [[Load order and precedence]]: which entry wins when several touch the same door.
+- [[Placement modes]]: navmesh, exact, ground and safe.
+- [[Facing and compass]]: angle numbers, compass letters and tilt.
+- [[JSON rules]]: the advanced rule format.
+- [[Troubleshooting and FAQ]]: the log file and common problems.
+
+## Known limits
+
+- NPCs choosing a route may still assume the door's old destination. An NPC that walks through a redirected door still ends up at the new place.
+- The game preloads interiors that nearby doors lead to. A redirected destination is not preloaded, so its loading screen may take a little longer.
+- The "Door to ..." prompt still shows the original destination name.

@@ -1,0 +1,164 @@
+# I want to...
+
+A task index. Each item gives the short answer and a link to the detail. Commands are typed in the game console (`~`). Patch files live in `Skyrim Special Edition\Data\DoorRedirect\`.
+
+## Send a door somewhere else
+
+In game:
+
+```
+dr patch MyPatch
+dr add-door
+dr set-destination
+dr write-patch
+```
+
+Details: [[Creating a patch in game]]
+
+By hand, one line in `MyPatch_DOOR.ini`:
+
+```ini
+Door = 0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|0x9712~Skyrim.esm|90.00|-5.00|navmesh
+```
+
+Details: [[Patch file format]]
+
+## Make a door go somewhere only if another mod isn't installed
+
+Put conditions in front of the entry. Here: only when `Foo.esp` is not loaded.
+
+```ini
+Door-Conditional = {
+    NOT:Foo.esp|
+    0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|90
+}
+```
+
+Use `IS:Name.esp` for "only if it is installed". Put it **above** any plain entry for the same door. Details: [[Patch file format]], [[Load order and precedence]]
+
+## Make a door go somewhere only for one version of a mod
+
+Use a CRC condition (a fingerprint of the plugin file). `IS-CRC:1A2B3C4D~Bar.esp|` or `NOT-CRC:1A2B3C4D~Bar.esp|`. See [[Troubleshooting and FAQ]] for what a CRC is.
+
+## Find out which patch files change a door
+
+Select the door in the console and run:
+
+```
+dr check-conflicts
+```
+
+With nothing selected, run it, close the console and walk through the door. You are brought back to where you stood. Or name the door: `dr check-conflicts 0x16072~Skyrim.esm`
+
+Output:
+
+```
+DR: Patch files with entries for door 0x16072~Skyrim.esm:
+2 - MyPatch
+1 - OtherPatch
+```
+
+## Edit a patch file by hand
+
+Open `Data\DoorRedirect\<name>_DOOR.ini` in any text editor, change it, save. Then in game run `dr reload`. Details: [[Patch file format]]
+
+## Open a patch file from the game
+
+```
+dr list-patches
+dr open-file --3--
+```
+
+or `dr open-file MyPatch`. It opens in your default editor. See [[Console commands]].
+
+## Undo or remove a redirect
+
+- Delete the entry (and its `;` note line) from the patch file, or delete the whole `_DOOR.ini` file, then run `dr reload`.
+- Or put a **conditional or earlier** entry for the same door in a file that loads first. See [[Load order and precedence]].
+- To remove everything: uninstall the plugin. Doors go back to normal.
+
+## Check a spot is safe for NPCs
+
+Stand on the spot and run:
+
+```
+dr navm-check
+```
+
+NPCs need navmesh (the invisible map the game uses for walking). `dr set-destination` does this check for you and tells you if the spot is bad. See [[Creating a patch in game]].
+
+## Go back to the door I'm registering
+
+```
+dr tp-to-door
+```
+
+Takes you to where you stood when you ran `dr add-door`. `dr tp-to-destination` goes to the destination you set.
+
+## Stop halfway or cancel
+
+- Waiting for a door to be used: `dr cancel`
+- Cancel the whole patch (door, destination, patch name): `dr cancel`, then `dr cancel` again.
+- Only forget the door: `dr deregister-door` twice. Only the destination: `dr dereg-destination` twice.
+
+Nothing is written to disk until you run `dr write-patch`.
+
+## Face a direction when arriving
+
+In a patch file, the 6th field is the angle. A number in degrees, or a compass letter:
+
+```ini
+Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|SW
+```
+
+In game, just face the right way when you run `dr set-destination`. Details: [[Facing and compass]]
+
+## Look up or down when arriving
+
+The 7th field is tilt, like `player.getangle x`. Only the player uses it. See [[Facing and compass]].
+
+## Make only NPCs (or only the player) use it
+
+Patch files apply to everyone. For a rule that is only for the player or only for NPCs, use a JSON rule with `"who": "player"` or `"who": "npcs"`. See [[JSON rules]].
+
+## Make sure nobody arrives inside a wall
+
+Use placement `safe`:
+
+```ini
+Door = 0x16072~Skyrim.esm|23545|-44728|20|0x9712~Skyrim.esm|0|0|safe
+```
+
+See [[Placement modes]].
+
+## Use a door only when it is where I expect
+
+In a JSON rule, `doorPosition` and `tolerance` make the rule apply only if the door is at that spot. See [[JSON rules]].
+
+## Choose which of two entries wins
+
+The first valid entry for a door wins. Control the order by file name (`01_`, `02_`...) and by line order. See [[Load order and precedence]].
+
+## See why an entry was skipped
+
+Open `Documents\My Games\Skyrim Special Edition\SKSE\DoorRedirect.log`. Every skipped entry is listed with its file, line and reason. Run `dr reload` and read the log again. See [[Troubleshooting and FAQ]].
+
+## See every use of a redirected door
+
+In `Data\SKSE\Plugins\DoorRedirect.ini` set `bTrace = 1`. See [[Troubleshooting and FAQ]].
+
+## Make the door work both ways
+
+A redirect is one way. Register the other door too. See [[Troubleshooting and FAQ]].
+
+## Continue a patch after loading a save
+
+Your patch session survives loading a save. A reminder appears a moment after the loading screen. Run `dr status` to see where you were. See [[Creating a patch in game]].
+
+## Share my patch with others
+
+Share the `_DOOR.ini` file from `Data\DoorRedirect\`. Others put it in the same folder. Use conditions (`IS:`) so it only applies when the right mods are installed, and give it a name that sorts where you want ([[Load order and precedence]]). Add `;` comment lines to say what each entry does.
+
+## Redirect a door or cell made in game
+
+Not possible. The door and the destination cell must come from a plugin file. DoorRedirect tells you when it can't register one.

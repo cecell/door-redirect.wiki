@@ -1,0 +1,133 @@
+# Patch file format
+
+A patch file is a plain text file that lists door redirects. The in-game commands write them for you ([[Creating a patch in game]]), and you can edit them by hand.
+
+- Folder: `Skyrim Special Edition\Data\DoorRedirect\`
+- Name: `<anything>_DOOR.ini`, for example `01_Whiterun_DOOR.ini`
+- Encoding: plain text (UTF-8 or ASCII). Use any text editor.
+- Read when the game's data has loaded, and again on `dr reload` or `dr write-patch`.
+
+Order of files and which entry wins: [[Load order and precedence]].
+
+## A first example
+
+```ini
+; Whiterun: the back door of the Bannered Mare leads to the cellar
+Door = 0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|0x9712~Skyrim.esm|90.00|-5.00|navmesh
+```
+
+## The `Door` line
+
+```
+Door = <door>|<x>|<y>|<z>|<destination cell>[|<angle>[|<tilt>[|<placement>]]]
+```
+
+The first five fields are needed. The last three are optional.
+
+| Field | Meaning |
+|---|---|
+| `door` | The door to redirect. It must be a load door. See "Naming things" below. |
+| `x`, `y`, `z` | Where to arrive. Plain numbers, like `23545.00` or `-74.3`. |
+| `destination cell` | The cell the position is in, named the same way as the door. An interior cell sends the actor into that interior. An exterior cell sends the actor outside, into that cell's worldspace, at your position. |
+| `angle` | Facing. A number in degrees, or a compass letter. Default 0. See [[Facing and compass]]. |
+| `tilt` | Looking up or down, in degrees. Default 0 (level). Player only. See [[Facing and compass]]. |
+| `placement` | `navmesh` (default), `exact`, `ground` or `safe`. See [[Placement modes]]. |
+
+Spaces around `=`, around each `|` and around each field are ignored. `Door` can be written in any case.
+
+### Leaving optional fields empty
+
+Optional fields can be empty to keep their default. This sets only the placement:
+
+```ini
+Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|||exact
+```
+
+### Naming things
+
+A door or cell is written one of two ways:
+
+- `0x<hex>~<plugin file>`: the form ID **as it is in the plugin that defines it**, without the load order number. Example: `0x16072~Skyrim.esm`. For a light (ESL) plugin use its short ID (`0x000` to `0xFFF`).
+- `edid:<editor id>~<plugin file>`: the editor ID. Example: `edid:WhiterunBanneredMare~Skyrim.esm`.
+
+The plugin name must end in `.esp`, `.esm` or `.esl`. The plugin must be the one that defines the form.
+
+Editor IDs of **cells** work in the game as they are. Editor IDs of **door references** only exist in the running game if you have po3's Tweaks installed. Without it, use `0x` form IDs for doors. You can look up IDs in xEdit or the Creation Kit, or let `dr add-door` and `dr set-destination` write them for you.
+
+### What the game writes
+
+The game writes all eight fields, with two decimals:
+
+```ini
+; my note
+Door = 0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|0x9712~Skyrim.esm|90.00|-5.00|navmesh
+```
+
+## Comments and blank lines
+
+A line whose first non-blank character is `;` is a comment. Blank lines are ignored. Put a comment on its **own line**; a `;` after the fields on the same line is not a comment and will cause an error.
+
+```ini
+; this is fine
+Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm   ; NOT fine
+```
+
+## Braces and multiple lines
+
+An entry can be wrapped in `{ ... }` and spread over several lines. A new line is fine after a `|`. Comment lines inside the braces are skipped.
+
+```ini
+Door = {
+    0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|
+    0x9712~Skyrim.esm|
+    90.00|-5.00|navmesh
+}
+```
+
+Only a `;` comment may follow the closing `}` on the same line.
+
+## `Door-Conditional`: only if the load order matches
+
+Put conditions in front of the entry. Each condition ends with `|`. **All** conditions must be true. At most **10** conditions per entry; more makes the entry an error and it is skipped.
+
+```ini
+; only with Open Cities Skyrim, and not with Foo.esp, and not this version of Bar.esp
+Door-Conditional = {
+    IS:Open Cities Skyrim.esp|
+    NOT:Foo.esp|
+    NOT-CRC:1A2B3C4D~Bar.esp|
+    0x1A2B3~Skyrim.esm|100|200|300|edid:WhiterunBanneredMare~Skyrim.esm|SW
+}
+```
+
+| Condition | True when |
+|---|---|
+| `IS:<plugin>` | The plugin is loaded. |
+| `NOT:<plugin>` | The plugin is not loaded. |
+| `IS-CRC:<crc>~<plugin>` | The plugin is loaded and its file's CRC is `<crc>` (up to 8 hex digits, `0x` optional). |
+| `NOT-CRC:<crc>~<plugin>` | The opposite. Also true when the plugin is not loaded. |
+
+The first field that is not a condition starts the normal entry. Plugin names ignore case. `Door = { ... }` with conditions inside also works.
+
+What a CRC is: [[Troubleshooting and FAQ]].
+
+Important: put `Door-Conditional` entries **above** a plain `Door` entry for the same door, or the plain one wins every time. See [[Load order and precedence]].
+
+## Common mistakes
+
+| Mistake | What happens |
+|---|---|
+| Wrong number of fields (fewer than 5, or more than 8 after the conditions) | Entry skipped. The log says how many fields it found. |
+| `0x16072` without `~Skyrim.esm` | Entry skipped: door must be `0x<hex>~<plugin>`. |
+| Using `|` where `~` belongs, or `~` where `|` belongs | Entry skipped. |
+| Form ID with the load order number, like `0x01016072~...` | The first two digits are ignored. Prefer the plain ID. |
+| A comment at the end of an entry line | Entry skipped (bad number or placement). |
+| Missing closing `}` | `'{' without a closing '}'`. |
+| A key other than `Door` or `Door-Conditional` | `unknown key`. |
+| A door that is not a load door | Entry skipped. |
+| `edid:` for a door without po3's Tweaks | Entry skipped: "reference editor IDs need po3's Tweaks". |
+| Conditional entry below a plain one | The plain one wins and the conditional is never used. |
+| More than 10 conditions | Entry skipped. |
+| Placement spelled wrong | Entry skipped: "placement must be navmesh, exact, ground or safe". |
+
+A bad entry never spoils the rest of the file. Each skipped entry is logged with the file, line and reason. See [[Troubleshooting and FAQ]].
