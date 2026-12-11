@@ -28,7 +28,7 @@ The first five fields are needed. The last three are optional.
 |---|---|
 | `door` | The door to redirect. It must be a load door. See "Naming things" below. |
 | `x`, `y`, `z` | Where to arrive. Plain numbers, like `23545.00` or `-74.3`. |
-| `destination cell` | The cell the position is in, named the same way as the door. An interior cell sends the actor into that interior. An exterior cell sends the actor outside, into that cell's worldspace, at your position. |
+| `destination cell` | An interior cell or a worldspace, named the same way as the door (`0x3C~Skyrim.esm`, `edid:Tamriel~Skyrim.esm`). An interior cell sends the actor into that interior. A worldspace sends the actor outside, to the cell at your position. An exterior cell is accepted too (it means its worldspace), but it only works once that area has loaded in the session: until then the entry waits and the door works normally. Writing the worldspace is recommended, and the game writes it for you (`dr write-patch`). |
 | `angle` | Facing. A number in degrees, or a compass letter. Default 0. See [[Facing and compass]]. |
 | `tilt` | Looking up or down, in degrees. Default 0 (level). Player only. See [[Facing and compass]]. |
 | `placement` | `navmesh` (default), `exact`, `ground` or `safe`. See [[Placement modes]]. |

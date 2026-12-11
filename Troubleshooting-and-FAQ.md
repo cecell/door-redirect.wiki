@@ -32,7 +32,8 @@ Skipped entries are written to the log with a reason. The common ones:
 | `condition is false, entry off` | Your `IS:`, `NOT:`, CRC or `when` condition was not true. This is normal for conditional entries. |
 | `plugin not loaded` | A plugin named in the entry is not active. |
 | `no reference with that editor ID in that plugin (reference editor IDs need po3's Tweaks)` | An `edid:` door was not found. Install po3's Tweaks, or use the `0x` form ID. |
-| `destination cell ... not found` | The cell is not loaded, or the ID or editor ID is wrong. |
+| `destination cell ... not found` | The ID or editor ID is wrong, or its plugin is not loaded. |
+| `destination cell ... not loaded yet ... the entry waits for it` | The entry names an exterior cell, which exists only once its area has loaded. The door works normally until then. Name the worldspace instead (what `dr write-patch` writes). |
 | `... is not a door reference` | The form ID is not a door. |
 | `... is not a load door (no teleport)` | The door does not lead anywhere. Only doors with a loading screen can be redirected. |
 | `already uses ... (the first valid entry wins); entry unused` | An earlier valid entry for the same door won. See [[Load order and precedence]]. |
