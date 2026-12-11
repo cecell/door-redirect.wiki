@@ -33,7 +33,7 @@ Skipped entries are written to the log with a reason. The common ones:
 | `plugin not loaded` | A plugin named in the entry is not active. |
 | `no reference with that editor ID in that plugin (reference editor IDs need po3's Tweaks)` | An `edid:` door was not found. Install po3's Tweaks, or use the `0x` form ID. |
 | `destination cell ... not found` | The ID or editor ID is wrong, or its plugin is not loaded. |
-| `destination cell ... not loaded yet ... the entry waits for it` | The entry names an exterior cell, which exists only once its area has loaded. The door works normally until then. Name the worldspace instead (what `dr write-patch` writes). |
+| `destination cell ... not loaded yet ... the entry waits for it` | The entry names an exterior cell and DoorRedirect could not find it at the grid of the entry's position (the log line before it says `is not at grid (x, y)`), so it waits until the area has loaded; the door works normally until then. Check that the position lies inside that cell (cell grid = position / 4096, rounded down), or name the worldspace instead (what `dr write-patch` writes). When the cell is found the log says `found by the engine's cell loader` and the entry works from the first use. |
 | `... is not a door reference` | The form ID is not a door. |
 | `... is not a load door (no teleport)` | The door does not lead anywhere. Only doors with a loading screen can be redirected. |
 | `already uses ... (the first valid entry wins); entry unused` | An earlier valid entry for the same door won. See [[Load order and precedence]]. |
