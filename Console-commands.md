@@ -27,6 +27,7 @@ DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedir
 | `dr whereami` | `where` | Worldspace, cell, position, angles, navmesh triangle, game date and time. |
 | `dr check [<file>]` | | (0.7) Check the active entries, or one patch file's entries, for problems. |
 | `dr set-who all\|player\|npcs` | | **(editing)** (0.7) Who the entry being built applies to. |
+| `dr set-facing door-away\|door-facing\|<degrees>\|<letter>\|current` | | **(editing)** (0.9) The angle of the entry being built. |
 | `dr set-prompt [<text>]` | | **(editing)** (0.7b) The door prompt text of the entry being built; no text = automatic (the destination's name). |
 | `dr enable-editing` | | (0.7) Turn editing on until you quit the game (the INI is not changed). Listed in `dr help` only while editing is on. |
 | `dr disable-editing` | | (0.7) Turn that off again (only if the INI says `bEnableEditing = 0`). Listed in `dr help` only while editing is on. |
@@ -353,6 +354,20 @@ DR: Door map: 5210 load door(s) in memory, 4120 of them without a linked door in
 ```
 DR: Who set to 'npcs' (only NPCs). 'dr write-patch' saves it with the entry; 'dr status' and 'dr print-dest' show it.
 ```
+
+### `dr set-facing door-away|door-facing|<degrees>|<letter>|current`
+
+(0.9, an editing command.) Sets the angle of the entry being built; it needs a registered destination (`dr set-destination` starts with the way you were facing).
+
+| Argument | Written to the entry as |
+|---|---|
+| `door-away` / `door-facing` | `door-away` / `door-facing`: worked out on arrival, relative to the nearest load door to the arrival point ([[Facing and compass]]) |
+| `door-away:0x16072~Skyrim.esm` (or `door-facing:`...) | the same, for that door (`edid:<editor id>~<plugin>` also works) |
+| a number | that heading in degrees, clockwise from north |
+| `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` | the compass letter |
+| `current` | your heading and tilt right now |
+
+`dr set-facing` with nothing after it shows the current value. `dr print-dest` and `dr status` show it too.
 
 ### `dr set-prompt [<text>]`
 

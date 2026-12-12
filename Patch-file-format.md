@@ -29,7 +29,7 @@ The first five fields are needed. The next three are optional and positional. Na
 | `door` | The door to redirect. It must be a load door. See "Naming things" below. |
 | `x`, `y`, `z` | Where to arrive. Plain numbers, like `23545.00` or `-74.3`. |
 | `destination cell` | An interior cell or a worldspace, named the same way as the door (`0x3C~Skyrim.esm`, `edid:Tamriel~Skyrim.esm`). An interior cell sends the actor into that interior. A worldspace sends the actor outside, to the cell at your position. An exterior cell is accepted too (it means its worldspace). The game creates an exterior cell only when its area loads, so DoorRedirect asks the game for it when the rules are read (at start and on `dr reload`), at the grid of the entry's position: the cell must be at that position, in a worldspace defined by the cell's plugin or its masters. If it is found, the entry works from the first use. If not (the position is outside that cell, or no such cell), the entry waits for the area to load and the door works normally until then. Writing the worldspace is still the simplest, and the game writes it for you (`dr write-patch`). |
-| `angle` | Facing. A number in degrees, or a compass letter. Default 0. See [[Facing and compass]]. |
+| `angle` | Facing. A number in degrees, a compass letter, or (0.9) `door-away` / `door-facing`, optionally with a door (`door-away:0x16072~Skyrim.esm`). Default 0. See [[Facing and compass]]. |
 | `tilt` | Looking up or down, in degrees. Default 0 (level). Player only. See [[Facing and compass]]. |
 | `placement` | `navmesh` (default), `exact`, `ground` or `safe`. See [[Placement modes]]. |
 
@@ -166,9 +166,11 @@ What it does:
 
 - The destination is the navmesh's own cell (an interior) or its worldspace (an exterior). The game's navigation data tells DoorRedirect which, from the start.
 - The arrival point is the **centroid** of the triangle: the average of its three corners, height included. Then the placement applies as usual.
-- The game has a navmesh's triangles in memory only once its cell has loaded. Until then the entry is *pending*: NPCs use the door normally; the player is sent to the navmesh's cell (near the navmesh's approximate location) and is moved onto the triangle once that cell has loaded, a moment after arriving. The winner and the triangle are checked at that moment, once, and the result is kept for the rest of the game.
+- **(0.9) The triangle is read from the plugin file at start.** When the game's data has loaded (and on `dr reload`), a worker thread opens each `winner:` plugin once, reads the navmesh's record and works out the centroid. It takes a fraction of a second (about 0.13 s to open `Skyrim.esm`, a few milliseconds per navmesh; the log has the times) and the game doesn't wait. The record must be in the `winner:` plugin (as its own or an override); if it isn't there, or is deleted there, or the triangle doesn't exist or is deleted, the entry is invalid and says why.
+- The file can't say which plugin wins in this load order, so when the navmesh's cell has loaded the game's own navmesh is checked as well: its last source file must be the `winner:` plugin, else the entry is turned off for the session. (Nothing is checked about NPCs or the player before that: the entry works from the first use.)
+- If the file can't be read (or its answer hasn't come yet), the entry is *pending* as in 0.8: the game has a navmesh's triangles in memory only once its cell has loaded. NPCs use the door normally; the player is sent to the navmesh's cell (near the navmesh's approximate location) and is moved onto the triangle once that cell has loaded, a moment after arriving. The winner and the triangle are checked at that moment, once, and the result is kept for the rest of the game.
 - If you stand in the navmesh's cell when you run `dr reload`, it is resolved at once, and `dr door-info` shows the point.
-- A failed check (wrong winner, no such triangle, a deleted triangle) turns the entry off for the session; `dr reload` tries again.
+- A failed check (wrong winner, no record in the winner, no such triangle, a deleted triangle) turns the entry off for the session; `dr reload` tries again.
 
 Not supported yet: conditions. `Door-Navmesh` entries can't be written as `Door-Conditional`, and a condition in front of one is an error. If you need one, use a plain `Door` entry with a position inside a `Door-Conditional`.
 
@@ -189,7 +191,9 @@ The entry takes part in precedence like any other: in file order, the first vali
 | A key other than `Door`, `Door-Conditional` or `Door-Navmesh` | `unknown key`. |
 | `Door-Navmesh` without `winner:<plugin>` as the fourth field | Entry skipped: the `winner:<plugin>` field is required. |
 | `Door-Navmesh` with a conditional (`IS:`...) in front, or written as `Door-Conditional` | Entry skipped: conditions aren't supported there yet. |
-| A `Door-Navmesh` whose navmesh is overridden by another plugin than `winner:` | The entry is not used (checked when the navmesh's cell has loaded); see the log and `dr check`. |
+| A `Door-Navmesh` whose navmesh is overridden by another plugin than `winner:` | The entry is turned off once the navmesh's cell has loaded (the plugin file read at start can't tell); see the log and `dr check`. |
+| A `Door-Navmesh` whose `winner:` plugin has no record of that navmesh, or no such triangle | The entry is not used (checked from the plugin file at start); see the log and `dr check`. |
+| `door-away:` or `door-facing:` followed by something that isn't a door reference | Entry skipped: the error names the text. |
 | A door that is not a load door | Entry skipped. |
 | `edid:` for a door without po3's Tweaks | Entry skipped: "reference editor IDs need po3's Tweaks". |
 | Conditional entry below a plain one | The plain one wins and the conditional is never used. |
