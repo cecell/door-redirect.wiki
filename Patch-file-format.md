@@ -19,10 +19,10 @@ Door = 0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|0x9712~Skyrim.esm|90.00|-5.0
 ## The `Door` line
 
 ```
-Door = <door>|<x>|<y>|<z>|<destination cell>[|<angle>[|<tilt>[|<placement>]]]
+Door = <door>|<x>|<y>|<z>|<destination cell>[|<angle>[|<tilt>[|<placement>]]][|who:<all|player|npcs>][|prompt:<text>]
 ```
 
-The first five fields are needed. The last three are optional.
+The first five fields are needed. The next three are optional and positional. Named fields (`who:`, `prompt:`) come last and are optional; see "Named fields" below.
 
 | Field | Meaning |
 |---|---|
@@ -43,6 +43,22 @@ Optional fields can be empty to keep their default. This sets only the placement
 Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|||exact
 ```
 
+### Named fields (0.7)
+
+After the positional fields, an entry can carry fields written as `<key>:<value>`. They can come in any order, the key ignores case, and the value is trimmed. Leave the positional fields you don't need empty before them:
+
+```ini
+; only NPCs use this redirect
+Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|||who:npcs
+```
+
+| Field | Meaning |
+|---|---|
+| `who:all`, `who:player`, `who:npcs` | Who the entry applies to. Default `all`. Same meaning as `"who"` in a JSON rule. A `who:player` entry never changes NPC routes. |
+| `prompt:<text>` | (0.7b) The text the door prompt (and the map tooltip) shows for this door instead of the destination's name. The text may contain `:`, `%` and `;`, but not `\|`; spaces at both ends are dropped. An empty `prompt:` means automatic (the destination's name). Example: `Door = 0x16072~Skyrim.esm\|23545\|-44728\|-74.3\|0x9712~Skyrim.esm\|\|\|prompt:Down to the cellar`. Patch files only: a JSON rule has no prompt. |
+
+A field counts as named when it comes after the fifth field and starts with a known key and a colon. An unknown key (`foo:bar`), a bad value (`who:everyone`), the same key twice, or a positional field after a named one makes the entry fail: it is skipped and logged. The game writes `who:` only when it is not `all` (see `dr set-who` in [[Console commands]]) and `prompt:` only when one was set (see `dr set-prompt`); `prompt:` is written last.
+
 ### Naming things
 
 A door or cell is written one of two ways:
@@ -56,7 +72,7 @@ Editor IDs of **cells** work in the game as they are. Editor IDs of **door refer
 
 ### What the game writes
 
-The game writes all eight fields, with two decimals:
+The game writes all eight positional fields, with two decimals, and `|who:npcs` or `|who:player` at the end when the entry is not for everyone:
 
 ```ini
 ; my note
@@ -117,7 +133,9 @@ Important: put `Door-Conditional` entries **above** a plain `Door` entry for the
 
 | Mistake | What happens |
 |---|---|
-| Wrong number of fields (fewer than 5, or more than 8 after the conditions) | Entry skipped. The log says how many fields it found. |
+| Wrong number of fields (fewer than 5, or more than 8 positional fields after the conditions) | Entry skipped. The log says how many fields it found. |
+| An unknown named field (`foo:bar`) or a bad `who:` value | Entry skipped: `unknown named field` or `who must be all, player or npcs`. |
+| A positional field after a named one (`...|who:npcs|N`) | Entry skipped: named fields must be last. |
 | `0x16072` without `~Skyrim.esm` | Entry skipped: door must be `0x<hex>~<plugin>`. |
 | Using `|` where `~` belongs, or `~` where `|` belongs | Entry skipped. |
 | Form ID with the load order number, like `0x01016072~...` | The first two digits are ignored. Prefer the plain ID. |

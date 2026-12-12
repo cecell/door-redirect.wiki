@@ -173,9 +173,23 @@ In game, just face the right way when you run `dr set-destination`. Details: [[F
 
 The 7th field is tilt, like `player.getangle x`. Only the player uses it. See [[Facing and compass]].
 
-## Make only NPCs (or only the player) use it
+## Make an entry only for NPCs (or only for the player)
 
-Patch files apply to everyone. For a rule that is only for the player or only for NPCs, use a JSON rule with `"who": "player"` or `"who": "npcs"`. See [[JSON rules]].
+Since 0.7 a patch entry can say who it is for. In game, run `dr set-who npcs` (or `player`) before `dr write-patch`; the entry gets `|who:npcs` at the end. By hand, add the named field after the other fields:
+
+```ini
+Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|||who:npcs
+```
+
+Without it the entry is for everyone. See "Named fields" in [[Patch file format]]. A JSON rule has `"who": "player"` or `"who": "npcs"` too ([[JSON rules]]).
+
+## Change the text of the door prompt
+
+Since 0.7b, in game run `dr set-prompt Down to the cellar` before `dr write-patch`; the entry gets `|prompt:Down to the cellar` at the end. `dr set-prompt` with no text goes back to the automatic name (the destination's name). By hand, add the named field last: `Door = 0x16072~Skyrim.esm|23545|-44728|-74.3|0x9712~Skyrim.esm|||prompt:Down to the cellar`. The text cannot contain `|`. See [[Console commands]] (`dr set-prompt`).
+
+## Check a patch for problems
+
+Run `dr check` (all active entries) or `dr check MyPatch` (one file). It reports a door that was the last way into an interior (its residents can't get home), a destination with no door out, an exterior cell named by an entry whose position is somewhere else, and entries that aren't used. It also runs at game start and after `dr reload`. What each message means: [[Troubleshooting and FAQ]].
 
 ## Make sure nobody arrives inside a wall
 

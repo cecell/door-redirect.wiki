@@ -61,6 +61,6 @@ Step by step with all the messages: [[Creating a patch in game]].
 ## Known limits
 
 - Since 0.3 NPCs plan their routes through a redirected door to its new destination (the destination needs navmesh). Since 0.5 a backwards route through the interior's exit door is dropped when its partner is redirected elsewhere (no more loops); what remains is that far-away NPCs do not yet route **into** the interior through your redirected door, and the exit door is still worth giving a rule. See [[Troubleshooting and FAQ]] ("Return doors").
+- Since 0.7b the door prompt and the map's door tooltip show the redirect's name (the entry's `prompt:` text, else the destination's name), and the game's travel-time and route estimates follow redirects too. Two small leftovers: a `who:player` entry does not change those estimates for the player, and the check "may this actor use this locked door" of a locked redirected door still reads the vanilla destination. See [[Troubleshooting and FAQ]].
 - Followers and your horse need nothing special: they are placed by the same navmesh snap DoorRedirect already replaces.
 - The game preloads interiors that nearby doors lead to. A redirected destination is not preloaded, so its loading screen may take a little longer.
-- The "Door to ..." prompt still shows the original destination name.

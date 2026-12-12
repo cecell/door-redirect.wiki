@@ -25,6 +25,11 @@ DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedir
 | `dr door-info [<door>]` | `door` | Everything known about a door: its data, where the game sends you, the navmesh there, door portals, our entry. |
 | `dr tp-door-dest [<door>] [force]` | `tp-arrival` | Go to where a door drops you, check the spot, go back if it is unsafe. |
 | `dr whereami` | `where` | Worldspace, cell, position, angles, navmesh triangle, game date and time. |
+| `dr check [<file>]` | | (0.7) Check the active entries, or one patch file's entries, for problems. |
+| `dr set-who all\|player\|npcs` | | **(editing)** (0.7) Who the entry being built applies to. |
+| `dr set-prompt [<text>]` | | **(editing)** (0.7b) The door prompt text of the entry being built; no text = automatic (the destination's name). |
+| `dr enable-editing` | | (0.7) Turn editing on until you quit the game (the INI is not changed). Listed in `dr help` only while editing is on. |
+| `dr disable-editing` | | (0.7) Turn that off again (only if the INI says `bEnableEditing = 0`). Listed in `dr help` only while editing is on. |
 | `dr add-door` | | **(editing)** Register the selected load door, or the next load door you use. |
 | `dr print-door` | | Show the registered door. |
 | `dr deregister-door` | `dereg-door` | **(editing)** Forget the door (run twice). |
@@ -318,12 +323,57 @@ DR: 14 NPC(s) will plan their routes again.
 
 With nothing selected and no `all`: `DR: Select an NPC (or run 'dr replan all') to make NPCs plan their routes again.`
 
+### `dr check [<file>]`
+
+Looks at every active entry (the one that won for its door) against the current load order. `dr check MyPatch` (or `--3--`) looks at every entry of that file, including entries another entry beat (those only get the destination checks). It does not need editing to be on.
+
+```
+DR: Checked 4 entries: 1 problem(s), 1 note(s).
+DR: MyPatch_DOOR.ini line 3: door 0x16072~Skyrim.esm was the last way into WhiterunBanneredMareCellar: nothing leads there any more (both). Its residents can't get home. Add an entry that leads into WhiterunBanneredMareCellar (for example a return door).
+DR: MyPatch_DOOR.ini line 3: the way back from WhiterunBanneredMareCellar (door 0x1A2B3~Skyrim.esm) still comes out at 0x16072~Skyrim.esm, which now leads to WhiterunBanneredMare. Consider an entry for 0x1A2B3~Skyrim.esm too.
+DR: Door map: 5210 load door(s) in memory, 4120 of them without a linked door in memory. The checks only see doors that are in memory.
+```
+
+(The numbers and names above are an example.) The same check runs when the game's data is loaded and after `dr reload`; every line goes to `DoorRedirect.log`. If it finds a problem, one notification appears after the first save loads: `DR: DoorRedirect found 1 problem(s) in patch files. Run 'dr check' in the console.` Notes alone don't notify. After `dr reload` that text is printed to the console. The console shows at most 40 finding lines; the rest are in the log. What each finding means: [[Troubleshooting and FAQ]].
+
+### `dr set-who all|player|npcs`
+
+**(editing)** Sets who the entry you are building applies to (default `all`). `dr write-patch` writes it as `who:npcs` or `who:player` at the end of the entry (nothing for `all`) and then sets it back to `all`; `dr cancel` (ending the patch) does too. `dr status` and `dr print-dest` show it. Without an argument it tells you the current value.
+
+```
+DR: Who set to 'npcs' (only NPCs). 'dr write-patch' saves it with the entry; 'dr status' and 'dr print-dest' show it.
+```
+
+### `dr set-prompt [<text>]`
+
+**(editing)** (0.7b) Sets the text the door prompt (and the map tooltip) shows for the entry you are building. `dr write-patch` writes it as `prompt:<text>` at the end of the entry, loads the entry, and then sets the prompt back to automatic; `dr cancel` (ending the patch) does too. `dr status` and `dr print-dest` show it. Without text the prompt goes back to automatic: the name of the destination, as the game builds it for a vanilla door.
+
+```
+> dr set-prompt Down to the cellar
+DR: Prompt for this entry: "Down to the cellar".
+> dr set-prompt
+DR: Prompt for this entry: automatic (the destination's name).
+```
+
+Text containing `|` is refused (`DR: The prompt can't contain '|'. Use 'dr set-prompt [<text>]'.`), as are control characters and more than 120 characters. A pair of double quotes around the whole text is dropped. `dr door-info` shows the prompt the player sees for a door that has an entry.
+
+### `dr enable-editing` and `dr disable-editing`
+
+`dr enable-editing` turns editing on right now, without changing `DoorRedirect.ini`. It stays on through `dr reload` until you run `dr disable-editing` or quit the game.
+
+```
+DR: Editing is on until you quit the game (DoorRedirect.ini is not changed).
+```
+
+`dr disable-editing` only works when the INI itself says `bEnableEditing = 0` (as read at game start or by the last `dr reload`): `DR: Editing is off.` If the INI says 1: `DR: Editing is on in DoorRedirect.ini (bEnableEditing = 1). Set it to 0 there and restart the game (or run 'dr reload') to turn it off.` Both commands always work, and `dr help` lists them only while editing is on.
+
 ### `dr status`
 
 ```
 DR: Patch file: MyPatch
 Door: 0x16072~Skyrim.esm
 Destination: x:-125.10;y:-1101.70;z:68.00 in CELL 0x9712~Skyrim.esm
+Who: all
 Door capture armed: no
 ```
 
@@ -341,3 +391,5 @@ Prints the commands, one per line. The editing commands are listed only while ed
 - **Always work**: `help`, `status`, `list-patches`, `list-entries`, `conflicts`, `door-info`, `tp-door-dest`, `whereami`, `navm-check`, `print-door`, `print-dest`, `reload`, `replan`.
 
 Release packages ship it as 0, so players cannot change files by accident; switch it on when you want to make patches.
+
+Since 0.7 you can also turn editing on for one game session with `dr enable-editing` (the INI is not changed) and off again with `dr disable-editing`. `dr check`, `dr enable-editing` and `dr disable-editing` always work.

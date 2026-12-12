@@ -45,13 +45,34 @@ A skipped entry does not stop the others. The next entry for the same door is tr
 
 At the end of loading the log has a summary: how many files and entries were read, how many doors are redirected, and how many entries were not used.
 
+## `dr check` and its problems
+
+`dr check [<file>]` (and the same check at game start and after `dr reload`, written to the log) looks at what the entries do to the doors of your load order. Lines beginning `DR: <file> line <n>:` are findings. Problems (they make the game notify you once after the first save loads: `DR: DoorRedirect found <n> problem(s) in patch files. Run 'dr check' in the console.`):
+
+| Finding | What it means and what to do |
+|---|---|
+| `door <door> was the last way into <cell>: nothing leads there any more (player\|NPCs\|both). Its residents can't get home.` | The door's vanilla destination is an interior and no other load door still leads there for that audience. Add an entry that leads into that interior, for example a return door, or switch the entry off. A `who:player` entry doesn't cut NPCs off. |
+| `destination <cell> has no door out.` | The interior you send actors into has no load door at all. The player can't leave except by console. |
+| `names cell <cell> but its position is in cell <x,y>` | The entry names an exterior cell, but its x and y are in another cell. Fix the position, or name the worldspace instead. |
+| `entry is not used: ...` | The plugin or door isn't there, the destination wasn't found ... (the same reason is in the log). |
+
+Notes (listed, but they don't notify):
+
+| Finding | What it means |
+|---|---|
+| `the way back from <cell> (door <door>) still comes out at <door>, which now leads to <place>. Consider an entry for <door> too.` | You redirected a door, but its counterpart inside still sends actors out to the old door's spot. Often fine; add an entry for the counterpart if you want a matching way back. See also "Return doors" below. |
+| `destination cell ... hasn't loaded yet ...` | An entry for an exterior cell is waiting for its area to load. |
+| `... couldn't be checked` | The named exterior cell isn't known yet, so its position couldn't be compared. |
+
+The checks only see doors that are in memory: persistent references and doors in cells that are loaded. The last line of `dr check` says how many doors were seen. A way into an interior from a cell that isn't loaded isn't counted, and an interior that isn't loaded and has no known door isn't reported as having no door out. If a "last way" problem looks wrong, check with `dr door-info` and `dr conflicts` on the other doors. `dr check` is not blocked by `bEnableEditing`.
+
 ## "Editing is turned off"
 
 ```
 DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedirect.ini, then run 'dr reload'.
 ```
 
-Since 0.6 the commands that change things (patch, add-door, set-destination, write-patch, toggle, entry-on, entry-off, open-file, tp-to-door, tp-to-dest, deregister-door, dereg-destination) need `bEnableEditing = 1` in `DoorRedirect.ini`. A missing key counts as 0, and release packages ship it as 0. Set it to 1, save, and run `dr reload` in game. The reading commands (`dr door-info`, `dr whereami`, `dr list-entries`, `dr tp-door-dest`, `dr conflicts` and others) always work.
+Since 0.6 the commands that change things (patch, add-door, set-destination, write-patch, toggle, entry-on, entry-off, open-file, tp-to-door, tp-to-dest, deregister-door, dereg-destination) need `bEnableEditing = 1` in `DoorRedirect.ini`. A missing key counts as 0, and release packages ship it as 0. Set it to 1, save, and run `dr reload` in game (or, for this game session only, run `dr enable-editing`; `dr disable-editing` turns it off again). The reading commands (`dr door-info`, `dr whereami`, `dr list-entries`, `dr tp-door-dest`, `dr conflicts` and others) always work.
 
 ## An entry is off, but it is still listed
 
@@ -78,7 +99,16 @@ The game preloads interiors that nearby doors lead to. A redirected destination 
 
 ## The door prompt shows the old name
 
-The "Door to ..." text still names the original destination. This is a known limit.
+Since 0.7b the prompt under the crosshair, and the tooltip of a door marker on the map, show the redirect's name: the entry's `prompt:<text>`, else the name of the destination (an interior cell's name; for an exterior the place name). If you still see the old name:
+
+- Run `dr door-info` on the door. Its `Prompt:` line says what the player should see, or why it is the game's own name: the entry is for `npcs` only, its exterior destination has not loaded yet (it works normally until it does), the door-state checks refuse the door, or the destination has no name.
+- `bPromptHook = 0` in `DoorRedirect.ini` turns the hook off (read at game start). `DoorRedirect.log` has a `Hooks: door prompt and map tooltip` line saying `installed` or why not; if a call site did not match your game, none of the twelve is changed.
+- Use `dr reload` after editing a patch by hand; a `prompt:` with a `|` in it is not a prompt: the `|` starts another field and the entry is rejected with a message in the log.
+- A door in the map that you look at in a menu is built when the map opens; close and reopen the map.
+
+## NPC travel times ignore my redirect
+
+Since 0.7b the game's travel-time and route estimates (NPCs travelling while you are away, escorts, fast travel, the quest map) follow a redirected door for entries that are for `all` or `npcs`. With `bTrace = 1` the log shows `coarse search: door <D>: destination is <place> (rule ...)`, at most once per door per 10 s. If it never does: `dr door-info` has a `Coarse search:` line; the entry may be `who:player`, or the log's `Hooks: coarse door search` line says `off (bCoarseSearchHook=0)` or that a call site did not match (the 20 sites inside the game's door search are installed together or not at all). A `who:player` entry never changes these estimates.
 
 ## NPCs get stuck, or arrive in odd places
 
