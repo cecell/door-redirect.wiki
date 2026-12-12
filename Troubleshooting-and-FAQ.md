@@ -64,7 +64,7 @@ Since 0.6 the commands that change things (patch, add-door, set-destination, wri
 3. Check the entry is not beaten by an earlier one ([[Load order and precedence]]). `dr conflicts` lists every patch file that has entries for the door.
 4. For a JSON rule: is `doorPosition` right? The door may be somewhere else. Is `who` right?
 5. Set `bTrace = 1` and use the door again. The log says why it did not apply.
-6. On a game version the plugin does not recognise, all doors stay vanilla and the log says so.
+6. On a game version other than 1.6.1170 and 1.7.104 the plugin does nothing: all doors stay vanilla, you get one notification after a save loads, and the log says so.
 
 ## The door only works one way
 

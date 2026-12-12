@@ -19,7 +19,7 @@ You can build redirects **inside the game** with console commands, or write them
 
 ## What you need
 
-- Skyrim Anniversary Edition. So far it has been built and tested on 1.7.104 only.
+- Skyrim Anniversary Edition, version 1.6.1170 or 1.7.104. No other version is supported: the plugin does nothing there and shows one notification after a save loads (doors work normally).
 - [SKSE](https://skse.silverlock.org/)
 - Address Library for SKSE Plugins
 - Optional: po3's Tweaks. It is only needed if you want to name door references by editor ID (`edid:`). See [[Patch file format]].
