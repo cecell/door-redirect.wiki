@@ -88,7 +88,7 @@ Files are in load order ([[Load order and precedence]]). Numbers continue across
 
 ### `dr list-entries [<file>] [<page>|next|prev]` (`dr entries`)
 
-Numbers every `Door` and `Door-Conditional` entry of a patch file: 1-based, in file order, switched-off entries included. `<file>` is a name or `--<n>--` (a line of the last `dr list-patches`); without it the open patch (`dr patch`) is used, else the file the last `dr list-entries` showed.
+Numbers every `Door`, `Door-Conditional` and `Door-Navmesh` entry of a patch file: 1-based, in file order, switched-off entries included. `<file>` is a name or `--<n>--` (a line of the last `dr list-patches`); without it the open patch (`dr patch`) is used, else the file the last `dr list-entries` showed.
 
 ```
 DR: Entries in 'MyPatch' (3):
@@ -232,7 +232,7 @@ DR: WRLD: Tamriel 0x3C~Skyrim.esm
 DR: CELL:  0x1A26F~Skyrim.esm
 DR: pos-x: 23545.12; pos-y: -44728.50; pos-z: -74.30
 DR: rot-x: 0.00; rot-y: 0.00; rot-z: 90.00
-DR: navm: yes, 0x4B3C~Skyrim.esm, triangle 17
+DR: navm: yes, 0x4B3C~Skyrim.esm, triangle 17 (winner: Skyrim.esm)
 DR: time: 14:05, 17 Last Seed, 4E 201
 ```
 
@@ -247,6 +247,16 @@ Registers where you stand: cell, position, facing and tilt. It refuses a spot mo
 ### `dr navm-check`
 
 Tells you whether your spot is on a navmesh triangle, and if not how far the nearest one is. Changes nothing.
+
+On a triangle (0.8) it also prints which one, ready to paste into a `Door-Navmesh` entry ([[Patch file format]]):
+
+```
+DR: Current position is on a NAVM triangle.
+DR: navmesh 0x7A2B1~Skyrim.esm triangle 12 (winner: USSEP.esp)
+DR: Door-Navmesh fields (door|navmesh|triangle|winner): <door>|0x7A2B1~Skyrim.esm|12|winner:USSEP.esp
+```
+
+`winner` is the plugin whose version of that navmesh is in effect now.
 
 ### `dr print-dest`
 

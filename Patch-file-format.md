@@ -129,6 +129,51 @@ What a CRC is: [[Troubleshooting and FAQ]].
 
 Important: put `Door-Conditional` entries **above** a plain `Door` entry for the same door, or the plain one wins every time. See [[Load order and precedence]].
 
+## `Door-Navmesh`: a destination from a navmesh triangle (0.8)
+
+When writing by hand, a navmesh triangle is easier than x, y, z and a cell: you only need the navmesh and the triangle number, and DoorRedirect works out the cell and the point.
+
+```
+Door-Navmesh = <door>|<navmesh>|<triangle>|winner:<plugin>[|<angle>[|<tilt>[|<placement>]]][|who:<all|player|npcs>][|prompt:<text>]
+```
+
+```ini
+; the back door of the Bannered Mare: arrive on triangle 12 of that navmesh, as USSEP.esp has it
+Door-Navmesh = 0x16072~Skyrim.esm|0x7A2B1~Skyrim.esm|12|winner:USSEP.esp
+
+; the same, facing south-east, looking slightly down, only for the player
+Door-Navmesh = 0x16072~Skyrim.esm|0x7A2B1~Skyrim.esm|12|winner:USSEP.esp|SE|-5|safe|who:player
+
+; braces and several lines work as for Door
+Door-Navmesh = {
+    0x16072~Skyrim.esm|
+    0x7A2B1~Skyrim.esm|12|winner:USSEP.esp|
+    SE
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `door` | As for `Door`. |
+| `navmesh` | The navmesh record (NAVM): `0x<hex>~<plugin>`, the form ID relative to the plugin that adds the navmesh. `edid:<editor id>~<plugin>` parses, but navmeshes have no editor IDs in the game's data and one is only known while the navmesh is loaded, so use the form ID. `dr navm-check` prints it. |
+| `triangle` | The triangle's number in that navmesh (0 to 65534), as `dr navm-check` prints it. |
+| `winner:<plugin>` | **Required**, always the fourth field. The plugin whose version of the navmesh the triangle number belongs to. |
+| `angle`, `tilt`, `placement`, `who:`, `prompt:` | Exactly as for `Door`. The placement default is `navmesh`. |
+
+Why `winner:`? Another mod that changes the same navmesh can add, remove and renumber its triangles, and then your triangle number points somewhere else. DoorRedirect uses the entry only when the version of the navmesh that is **in effect in this load order** comes from the plugin you named. If another plugin overrides it, the entry is not used (the log says `navmesh 0x7A2B1~Skyrim.esm is overridden by X.esp (winner must be USSEP.esp); its triangles may be renumbered`, and `dr check` lists it as a problem), and the door's next entry is tried.
+
+What it does:
+
+- The destination is the navmesh's own cell (an interior) or its worldspace (an exterior). The game's navigation data tells DoorRedirect which, from the start.
+- The arrival point is the **centroid** of the triangle: the average of its three corners, height included. Then the placement applies as usual.
+- The game has a navmesh's triangles in memory only once its cell has loaded. Until then the entry is *pending*: NPCs use the door normally; the player is sent to the navmesh's cell (near the navmesh's approximate location) and is moved onto the triangle once that cell has loaded, a moment after arriving. The winner and the triangle are checked at that moment, once, and the result is kept for the rest of the game.
+- If you stand in the navmesh's cell when you run `dr reload`, it is resolved at once, and `dr door-info` shows the point.
+- A failed check (wrong winner, no such triangle, a deleted triangle) turns the entry off for the session; `dr reload` tries again.
+
+Not supported yet: conditions. `Door-Navmesh` entries can't be written as `Door-Conditional`, and a condition in front of one is an error. If you need one, use a plain `Door` entry with a position inside a `Door-Conditional`.
+
+The entry takes part in precedence like any other: in file order, the first valid entry for a door wins ([[Load order and precedence]]). `dr list-entries`, `dr toggle` and `dr door-info` know it.
+
 ## Common mistakes
 
 | Mistake | What happens |
@@ -141,7 +186,10 @@ Important: put `Door-Conditional` entries **above** a plain `Door` entry for the
 | Form ID with the load order number, like `0x01016072~...` | The first two digits are ignored. Prefer the plain ID. |
 | A comment at the end of an entry line | Entry skipped (bad number or placement). |
 | Missing closing `}` | `'{' without a closing '}'`. |
-| A key other than `Door` or `Door-Conditional` | `unknown key`. |
+| A key other than `Door`, `Door-Conditional` or `Door-Navmesh` | `unknown key`. |
+| `Door-Navmesh` without `winner:<plugin>` as the fourth field | Entry skipped: the `winner:<plugin>` field is required. |
+| `Door-Navmesh` with a conditional (`IS:`...) in front, or written as `Door-Conditional` | Entry skipped: conditions aren't supported there yet. |
+| A `Door-Navmesh` whose navmesh is overridden by another plugin than `winner:` | The entry is not used (checked when the navmesh's cell has loaded); see the log and `dr check`. |
 | A door that is not a load door | Entry skipped. |
 | `edid:` for a door without po3's Tweaks | Entry skipped: "reference editor IDs need po3's Tweaks". |
 | Conditional entry below a plain one | The plain one wins and the conditional is never used. |

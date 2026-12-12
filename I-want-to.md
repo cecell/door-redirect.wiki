@@ -25,6 +25,24 @@ Door = 0x16072~Skyrim.esm|23545.00|-44728.00|-74.30|0x9712~Skyrim.esm|90.00|-5.0
 
 Details: [[Patch file format]]
 
+## Write a patch by hand from a navmesh triangle
+
+You don't need coordinates or a cell. Stand where you want to arrive and run `dr navm-check`; it prints the navmesh, the triangle and the plugin that won that navmesh:
+
+```
+DR: Current position is on a NAVM triangle.
+DR: navmesh 0x7A2B1~Skyrim.esm triangle 12 (winner: USSEP.esp)
+DR: Door-Navmesh fields (door|navmesh|triangle|winner): <door>|0x7A2B1~Skyrim.esm|12|winner:USSEP.esp
+```
+
+Then write the door and those fields into `MyPatch_DOOR.ini` and run `dr reload`:
+
+```ini
+Door-Navmesh = 0x16072~Skyrim.esm|0x7A2B1~Skyrim.esm|12|winner:USSEP.esp
+```
+
+The `winner:` is required: it makes sure the triangle number still means the same triangle if another mod changes that navmesh. Details: [[Patch file format]]
+
 ## Make a door go somewhere only if another mod isn't installed
 
 Put conditions in front of the entry. Here: only when `Foo.esp` is not loaded.
