@@ -4,27 +4,40 @@ Open the console with `~` and type `dr <command>`. Command names ignore upper an
 
 Everything you set is kept **in memory only**. It survives loading a save, but is lost when you exit the game. Only `dr write-patch` writes to disk. The walk-through is on [[Creating a patch in game]].
 
+Since 0.6 the commands that change things only work when `bEnableEditing = 1` in `Data\SKSE\Plugins\DoorRedirect.ini` ("Editing switch" at the end of this page). They are marked **(editing)** in the table. With editing off they answer:
+
+```
+DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedirect.ini, then run 'dr reload'.
+```
+
 "Run again" means: type the same command as the **very next** `dr` command. Any other `dr` command in between cancels the question.
 
 ## Summary
 
 | Command | Aliases | What it does |
 |---|---|---|
-| `dr patch <name>` or `dr patch --<n>--` | | Choose (or start) the patch file `<name>_DOOR.ini`. |
+| `dr patch <name>` or `dr patch --<n>--` | | **(editing)** Choose (or start) the patch file `<name>_DOOR.ini`. |
 | `dr list-patches [<page>\|next\|prev]` | | List the patch files, 20 per page, with the number of entries in each. |
-| `dr add-door` | | Register the selected load door, or the next load door you use. |
+| `dr list-entries [<file>] [<page>\|next\|prev]` | `entries` | List the entries of a patch file, numbered, ON or OFF. |
+| `dr toggle [<file>] --<N>--` | `entry-toggle` | **(editing)** Switch entry N on or off. |
+| `dr entry-on [<file>] --<N>--` | | **(editing)** Switch entry N on. |
+| `dr entry-off [<file>] --<N>--` | | **(editing)** Switch entry N off. |
+| `dr door-info [<door>]` | `door` | Everything known about a door: its data, where the game sends you, the navmesh there, door portals, our entry. |
+| `dr tp-door-dest [<door>] [force]` | `tp-arrival` | Go to where a door drops you, check the spot, go back if it is unsafe. |
+| `dr whereami` | `where` | Worldspace, cell, position, angles, navmesh triangle, game date and time. |
+| `dr add-door` | | **(editing)** Register the selected load door, or the next load door you use. |
 | `dr print-door` | | Show the registered door. |
-| `dr deregister-door` | `dereg-door` | Forget the door (run twice). |
-| `dr tp-to-door` | | Go back to where you stood at `dr add-door`. |
-| `dr set-destination [force]` | `set-dest` | Register where you stand as the destination. |
+| `dr deregister-door` | `dereg-door` | **(editing)** Forget the door (run twice). |
+| `dr tp-to-door` | | **(editing)** Go back to where you stood at `dr add-door`. |
+| `dr set-destination [force]` | `set-dest` | **(editing)** Register where you stand as the destination. |
 | `dr navm-check` | | Is this spot on navmesh? |
 | `dr print-dest` | | Show the registered destination. |
-| `dr dereg-destination` | `dereg-dest` | Forget the destination (run twice). |
-| `dr tp-to-destination` | `tp-to-dest` | Go to the registered destination. |
+| `dr dereg-destination` | `dereg-dest` | **(editing)** Forget the destination (run twice). |
+| `dr tp-to-destination` | `tp-to-dest` | **(editing)** Go to the registered destination. |
 | `dr conflicts [<door>]` | `conflict`, `check-conflict`, `check-conflicts`, `conflict-check`, `conflict-checks` | List patch files that have entries for a door. |
-| `dr open-file <name>` or `--<n>--` | | Open a patch file in your default editor. |
-| `dr write-patch [note]` | `patch-write`, `write` | Write the entry to `Data\DoorRedirect\<name>_DOOR.ini`. |
-| `dr cancel` | | Stop waiting for a door, or (run twice) end the patch. |
+| `dr open-file <name>` or `--<n>--` | | **(editing)** Open a patch file in your default editor. |
+| `dr write-patch [note]` | `patch-write`, `write` | **(editing)** Write the entry to `Data\DoorRedirect\<name>_DOOR.ini`. |
+| `dr cancel` | | Stop waiting for a door; or (run twice) end the patch, which is **(editing)**. |
 | `dr reload [<name>\|--<n>--]` | | Re-read all rule files, or one patch file. Nothing changes if a file has an error. |
 | `dr replan [all]` | | Make the selected NPC (or every loaded NPC) plan its route again now. |
 | `dr status` | | Show the patch file, door, destination, waiting state. |
@@ -67,6 +80,44 @@ Page 1 of 1. 'dr list-patches next|prev|<page>'
 After each name come 8 spaces and the number of `Door` and `Door-Conditional` entries in that file.
 
 Files are in load order ([[Load order and precedence]]). Numbers continue across pages (page 2 starts at 21). `next` past the end stays on the last page. A bad page: `DR: 'x' is not a page. Use 'dr list-patches [<page>|next|prev]'.`
+
+### `dr list-entries [<file>] [<page>|next|prev]` (`dr entries`)
+
+Numbers every `Door` and `Door-Conditional` entry of a patch file: 1-based, in file order, switched-off entries included. `<file>` is a name or `--<n>--` (a line of the last `dr list-patches`); without it the open patch (`dr patch`) is used, else the file the last `dr list-entries` showed.
+
+```
+DR: Entries in 'MyPatch' (3):
+1. line 2  ON  Door  0x16072~Skyrim.esm -> 0x9712~Skyrim.esm (23545.00, -44728.00, -74.30)  ; Bannered Mare back door
+2. line 5  OFF  Door-Conditional  0x1A2B3~Skyrim.esm -> edid:WhiterunBanneredMare~Skyrim.esm (100, 200, 300)  if IS:Open Cities Skyrim.esp, NOT:Foo.esp
+3. line 11  ON  Door  0x3~Skyrim.esm -> 0x30~Skyrim.esm (7, 8, 9)
+DR: Run 'dr toggle [<file>] --<N>--' to switch an entry on or off.
+```
+
+The text after `;` is the comment line directly above the entry, if any. The list shows 20 entries per page; the last word `next`, `prev` or a page number chooses the page (more than one page adds a `Page x of y` line). A file named `next`, `prev` or with only digits must be given as `--<n>--`.
+
+### `dr toggle [<file>] --<N>--` (`dr entry-toggle`, `dr entry-on`, `dr entry-off`)
+
+**(editing)** Switches one entry on or off. `dr entry-on` and `dr entry-off` set the state; `dr toggle` flips it.
+
+The two selectors stack in this order, file first, entry last:
+
+| You type | Meaning |
+|---|---|
+| `dr toggle --5--` | entry 5 of the default file: the open patch, else the file the last `dr list-entries` showed |
+| `dr toggle --2-- --5--` | file 2 of the last `dr list-patches`, entry 5 |
+| `dr toggle MyPatch --5--` | the file `MyPatch_DOOR.ini`, entry 5 |
+
+```
+DR: Entry 5 in 'MyPatch' is now off. Run 'dr reload' and then 'dr replan all' for the change to take effect.
+```
+
+Off means every line of the entry (both lines of a braced entry, all of them) gets `;OFF ` in front; on removes it. The note line above stays and nothing else in the file changes. The rules treat `;OFF ` lines as comments, but `dr list-entries` still lists them, as OFF, with the same number, so numbers never move when you toggle. The file is rewritten atomically.
+
+```
+DR: Which patch file? Run 'dr list-patches' and give the file first, e.g. 'dr toggle --2-- --5--'.
+DR: No entry number 9 in 'MyPatch'. Run 'dr list-entries MyPatch' to list them.
+DR: Which entry? Give its number from 'dr list-entries', e.g. 'dr toggle --5--' or 'dr toggle --2-- --5--'.
+```
 
 ### `dr open-file <name>` or `dr open-file --<n>--`
 
@@ -141,6 +192,47 @@ or `DR: No patch file has entries for door 0x16072~Skyrim.esm.` After a walk-thr
 DR: Conflict check: close the console and activate or walk through a door, or run 'dr cancel'.
 ```
 
+### `dr door-info [<door>]` (`dr door`)
+
+The door is the one you type (`0x<hex>~<plugin>` or `edid:<editor id>~<plugin>`), else the selected one, else (nothing selected) the next load door you use: you are brought back to where you stood, the result is printed in the console and a short notification says so. `dr cancel` stops waiting. It prints:
+
+- **The door**: token, editor ID, base form (token and name), cell and worldspace, position, rotation in degrees, whether it is a load door.
+- **Vanilla destination** (the door's teleport data): the arrival marker position and rotation, the counterpart door (token, editor ID, cell, worldspace) and the destination cell. If the counterpart door is not in memory the destination is "not loaded".
+- **Navmesh at the arrival marker**, from two sources. "engine" is the game's own location builder, the one the NPC route planner uses, which also works for a cell that is not loaded: navmesh, triangle, and (when that navmesh is in memory) whether the triangle exists. "loaded data" is the navmesh in memory at that point, with "same as the engine's" or "DIFFERS from the engine's".
+- **Door portals**, for the door and its counterpart: the navmesh door portal (`doorPortals`, else `closedDoors`) for that door in the navmesh of the door's own cell: navmesh, triangle index, whether that triangle exists, and whether the portal's door really is this door. If no portal names it, the nearest one within 512 units is shown with the door it belongs to. A cell that is not loaded is reported as such.
+- **DoorRedirect**: the entry in use (file and line, or JSON rule), its destination, whether it is still pending, and the planner's view (what the hooked far side is, with the same engine navmesh check), or "no rule for this door".
+
+### `dr tp-door-dest [<door>] [force]` (`dr tp-arrival`)
+
+Goes to where a door drops the player. The door is the one you type, else the selected one, else the last load door you went through this session. With none: `DR: Select a door (or walk through one first).`
+
+The target is the active entry's destination if the door has one, else the vanilla arrival marker. You are teleported there first (the destination usually is not loaded yet). When the move has finished, the floor under the target is found with a ray from 128 units above it, and the spot is checked: a floor, room for a body, and a navmesh triangle.
+
+```
+DR: At the arrival point of door 0x16072~Skyrim.esm: x:23545.00;y:-44728.00;z:-74.30 (on navmesh, triangle 17).
+```
+
+If the spot is not safe you are sent back to where you were, unless you added `force`:
+
+```
+DR: The arrival point of door 0x16072~Skyrim.esm is not safe (not on the navmesh). Run 'dr tp-door-dest force' to go anyway.
+```
+
+With `force` you stay, and the message says `(not safe: <reason>; forced)`.
+
+### `dr whereami` (`dr where`)
+
+```
+DR: WRLD: Tamriel 0x3C~Skyrim.esm
+DR: CELL:  0x1A26F~Skyrim.esm
+DR: pos-x: 23545.12; pos-y: -44728.50; pos-z: -74.30
+DR: rot-x: 0.00; rot-y: 0.00; rot-z: 90.00
+DR: navm: yes, 0x4B3C~Skyrim.esm, triangle 17
+DR: time: 14:05, 17 Last Seed, 4E 201
+```
+
+In an interior the first line is `DR: WRLD: none (interior)`; with no navmesh under you, `DR: navm: no`. Positions and angles have 2 decimals; editor IDs are empty when the game does not know them (exterior cells have none).
+
 ## Destinations
 
 ### `dr set-destination [force]`
@@ -183,7 +275,7 @@ Takes you to the registered destination, facing the way you were when you regist
 
 ### `dr reload [<name>]`
 
-Re-reads every rule file (JSON and patch files). Use it after you edit a file by hand.
+Re-reads every rule file (JSON and patch files) and the settings in `DoorRedirect.ini` (`bEnableEditing`, `bTrace`). Use it after you edit a file by hand, or after `dr toggle`.
 
 ```
 DR: Rules reloaded: 12 door(s) redirected. See DoorRedirect.log for skipped entries. NPCs keep routes they already planned: run 'dr replan all' to make them plan again.
@@ -235,8 +327,17 @@ Destination: x:-125.10;y:-1101.70;z:68.00 in CELL 0x9712~Skyrim.esm
 Door capture armed: no
 ```
 
-The last line is `add-door` or `conflict check` while waiting.
+The last line is `add-door`, `conflict check` or `door-info` while waiting.
 
 ### `dr help`
 
-Prints every command, one per line.
+Prints the commands, one per line. The editing commands are listed only while editing is on; with editing off there is one line saying how to turn it on.
+
+## Editing switch
+
+`[General] bEnableEditing` in `Data\SKSE\Plugins\DoorRedirect.ini`. A missing key means 0. It is read when the game starts and by `dr reload`, so you can change it and run `dr reload` without leaving the game.
+
+- **Off (0)**: these answer with the "Editing is turned off" message: `patch`, `add-door`, `set-destination`, `write-patch` (and its aliases), `deregister-door`, `dereg-destination`, `toggle`, `entry-on`, `entry-off`, `open-file`, `tp-to-door`, `tp-to-dest`, and `cancel` when it would end a patch. A waiting door capture can always be canceled.
+- **Always work**: `help`, `status`, `list-patches`, `list-entries`, `conflicts`, `door-info`, `tp-door-dest`, `whereami`, `navm-check`, `print-door`, `print-dest`, `reload`, `replan`.
+
+Release packages ship it as 0, so players cannot change files by accident; switch it on when you want to make patches.

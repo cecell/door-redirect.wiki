@@ -4,6 +4,8 @@ A task index. Each item gives the short answer and a link to the detail. Command
 
 ## Send a door somewhere else
 
+Editing commands must be on: `bEnableEditing = 1` in `Data\SKSE\Plugins\DoorRedirect.ini`, then `dr reload` ([[Console commands]]).
+
 In game:
 
 ```
@@ -73,6 +75,44 @@ dr replan all
 ```
 
 See [[Console commands]].
+
+## See what the entries in a patch file are
+
+```
+dr list-patches
+dr list-entries --2--
+```
+
+Each entry is numbered and marked ON or OFF. See [[Console commands]].
+
+## Switch one entry off (or on) without deleting it
+
+```
+dr list-entries MyPatch
+dr toggle MyPatch --5--
+dr reload
+dr replan all
+```
+
+`dr toggle --5--` alone uses the open patch (`dr patch`), or the file the last `dr list-entries` showed. An entry that is off stays in the file as `;OFF` lines and keeps its number. See [[Console commands]].
+
+## See everything about a door (where it leads, navmesh, door portals, our entry)
+
+Select the door in the console and run `dr door-info`, or `dr door-info 0x16072~Skyrim.esm`, or run it with nothing selected and walk through a door. See [[Console commands]].
+
+## Walk to where a door puts me, and check it is safe
+
+```
+dr tp-door-dest
+```
+
+Uses the selected door, or the last load door you went through. If the arrival point is not on the navmesh or has no room, you are sent back unless you add `force`. See [[Console commands]].
+
+## Know where I am (cell, position, navmesh, date)
+
+```
+dr whereami
+```
 
 ## Edit a patch file by hand
 

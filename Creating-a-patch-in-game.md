@@ -4,6 +4,8 @@ You can build a patch file without typing any coordinates. You stand in the righ
 
 Open the console with `~`. All commands start with `dr`. Run `dr help` at any time to see the list.
 
+Making patches needs editing to be on: `bEnableEditing = 1` in `Data\SKSE\Plugins\DoorRedirect.ini` (release packages ship it as 0). With it off these commands answer `DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedirect.ini, then run 'dr reload'.` Change the file, then run `dr reload`; no restart is needed. See [[Console commands]].
+
 ## What you will do
 
 1. Choose a patch file.
@@ -257,6 +259,10 @@ DR: Could not write '<path>': <reason>
 (`door`, `destination` or `door or destination` as needed.) After writing, the door and destination are cleared and **the patch stays chosen**, so you can add the next door straight away.
 
 The file is replaced safely in one step, so a crash will not leave half a file.
+
+## Switching an entry off later
+
+`dr list-entries` numbers the entries of a file, and `dr toggle [<file>] --<N>--` switches one off (every line of it gets `;OFF ` in front) or on again. The numbers never change, and the note above the entry stays. Then `dr reload` and `dr replan all`. See [[Console commands]].
 
 ## Cancel
 

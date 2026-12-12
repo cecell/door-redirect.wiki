@@ -45,6 +45,18 @@ A skipped entry does not stop the others. The next entry for the same door is tr
 
 At the end of loading the log has a summary: how many files and entries were read, how many doors are redirected, and how many entries were not used.
 
+## "Editing is turned off"
+
+```
+DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedirect.ini, then run 'dr reload'.
+```
+
+Since 0.6 the commands that change things (patch, add-door, set-destination, write-patch, toggle, entry-on, entry-off, open-file, tp-to-door, tp-to-dest, deregister-door, dereg-destination) need `bEnableEditing = 1` in `DoorRedirect.ini`. A missing key counts as 0, and release packages ship it as 0. Set it to 1, save, and run `dr reload` in game. The reading commands (`dr door-info`, `dr whereami`, `dr list-entries`, `dr tp-door-dest`, `dr conflicts` and others) always work.
+
+## An entry is off, but it is still listed
+
+`dr toggle` switched it off by putting `;OFF ` in front of each of its lines. The rules see comments, so it does nothing; `dr list-entries` still shows it as OFF so numbers stay put. Switch it on with `dr toggle <file> --<N>--` (or `dr entry-on`), or delete the lines. Either way run `dr reload` and `dr replan all`.
+
 ## The door works normally (nothing changed)
 
 1. Run `dr reload`. It prints how many doors are redirected.
