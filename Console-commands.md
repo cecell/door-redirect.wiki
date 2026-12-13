@@ -22,6 +22,11 @@ DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedir
 | `dr toggle [<file>] --<N>--` | `entry-toggle` | **(editing)** Switch entry N on or off. |
 | `dr entry-on [<file>] --<N>--` | | **(editing)** Switch entry N on. |
 | `dr entry-off [<file>] --<N>--` | | **(editing)** Switch entry N off. |
+| `dr list-plugins [<filter>] [<page>\|next\|prev]` | | (0.11) List the plugin files in `Data`, numbered, `[loaded]` or `[not loaded]`. See [[Scanning plugins]]. |
+| `dr scan-plugin <file>\|--<n>--` | | (0.11) Check one plugin, loaded or not, against your patches and rate its load doors; writes a report. |
+| `dr scan-plugins [all\|unloaded\|loaded]` | | (0.11) Scan every plugin in `Data`. |
+| `dr open-report` | | (0.11) Open the last scan report. |
+| `dr cancel-scan` | | (0.11) Stop a running scan. |
 | `dr door-info [<door>]` | `door` | Everything known about a door: its data, where the game sends you, the navmesh there, door portals, our entry, and (0.10) its risks. |
 | `dr tp-door-dest [<door>] [force]` | `tp-arrival` | Go to where a door drops you, check the spot, go back if it is unsafe. |
 | `dr whereami` | `where` | Worldspace, cell, position, angles, navmesh triangle, game date and time. |

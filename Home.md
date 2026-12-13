@@ -57,6 +57,7 @@ Step by step with all the messages: [[Creating a patch in game]].
 - [[Facing and compass]]: angle numbers, compass letters and tilt.
 - [[JSON rules]]: the advanced rule format.
 - [[Risky doors]]: which doors a quest, script or trigger depends on, and the `; DR-RISK` comments (0.10).
+- [[Scanning plugins]]: check a plugin of your Data folder (loaded or not) against your patches and rate its load doors (0.11).
 - [[Troubleshooting and FAQ]]: the log file and common problems.
 
 ## Known limits

@@ -250,3 +250,20 @@ Share the `_DOOR.ini` file from `Data\DoorRedirect\`. Others put it in the same 
 ## Redirect a door or cell made in game
 
 Not possible. The door and the destination cell must come from a plugin file. DoorRedirect tells you when it can't register one.
+
+## Check whether a mod will break my patches
+
+Download the mod's plugin into `Data` (it doesn't have to be enabled), then in the console:
+
+```
+dr list-plugins MyMod
+dr scan-plugin --1--
+dr open-report
+```
+
+The report says, entry by entry, what the plugin would do to your doors and cells, and rates the load doors the plugin adds. Details: [[Scanning plugins]]
+
+## Check a whole Data folder
+
+`dr scan-plugins` (or `dr scan-plugins unloaded` for the plugins that are not in your load order). It runs in the background; `dr cancel-scan` stops it, `dr open-report` opens the result, worst plugin first. Details: [[Scanning plugins]]
+

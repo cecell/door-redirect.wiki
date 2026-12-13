@@ -10,4 +10,5 @@
 - [[Facing and compass]]
 - [[JSON rules]]
 - [[Risky doors]]
+- [[Scanning plugins]]
 - [[Troubleshooting and FAQ]]
