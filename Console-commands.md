@@ -22,10 +22,11 @@ DR: Editing is turned off. Set bEnableEditing = 1 in Data\SKSE\Plugins\DoorRedir
 | `dr toggle [<file>] --<N>--` | `entry-toggle` | **(editing)** Switch entry N on or off. |
 | `dr entry-on [<file>] --<N>--` | | **(editing)** Switch entry N on. |
 | `dr entry-off [<file>] --<N>--` | | **(editing)** Switch entry N off. |
-| `dr door-info [<door>]` | `door` | Everything known about a door: its data, where the game sends you, the navmesh there, door portals, our entry. |
+| `dr door-info [<door>]` | `door` | Everything known about a door: its data, where the game sends you, the navmesh there, door portals, our entry, and (0.10) its risks. |
 | `dr tp-door-dest [<door>] [force]` | `tp-arrival` | Go to where a door drops you, check the spot, go back if it is unsafe. |
 | `dr whereami` | `where` | Worldspace, cell, position, angles, navmesh triangle, game date and time. |
-| `dr check [<file>]` | | (0.7) Check the active entries, or one patch file's entries, for problems. |
+| `dr check [<file>]` | | (0.7) Check the active entries, or one patch file's entries, for problems. (0.10) Also sums up each door's risks. |
+| `dr refresh-risks [<file>] [--<N>--]` | | **(editing)** (0.10) Write the `; DR-RISK` comment lines above the entries again from today's rules. |
 | `dr set-who all\|player\|npcs` | | **(editing)** (0.7) Who the entry being built applies to. |
 | `dr set-facing door-away\|door-facing\|<degrees>\|<letter>\|current` | | **(editing)** (0.9) The angle of the entry being built. |
 | `dr set-prompt [<text>]` | | **(editing)** (0.7b) The door prompt text of the entry being built; no text = automatic (the destination's name). |
@@ -206,6 +207,7 @@ The door is the one you type (`0x<hex>~<plugin>` or `edid:<editor id>~<plugin>`)
 - **Vanilla destination** (the door's teleport data): the arrival marker position and rotation, the counterpart door (token, editor ID, cell, worldspace) and the destination cell. If the counterpart door is not in memory the destination is "not loaded".
 - **Navmesh at the arrival marker**, from two sources. "engine" is the game's own location builder, the one the NPC route planner uses, which also works for a cell that is not loaded: navmesh, triangle, and (when that navmesh is in memory) whether the triangle exists. "loaded data" is the navmesh in memory at that point, with "same as the engine's" or "DIFFERS from the engine's".
 - **Door portals**, for the door and its counterpart: the navmesh door portal (`doorPortals`, else `closedDoors`) for that door in the navmesh of the door's own cell: navmesh, triangle index, whether that triangle exists, and whether the portal's door really is this door. If no portal names it, the nearest one within 512 units is shown with the door it belongs to. A cell that is not loaded is reported as such.
+- **Risks** (0.10): what a redirect of this door could break, one line per finding, high first, or `DR: Risks: none found (rules 1-12).`, then notes about what could not be checked. See [[Risky doors]].
 - **DoorRedirect**: the entry in use (file and line, or JSON rule), its destination, whether it is still pending, and the planner's view (what the hooked far side is, with the same engine navmesh check), or "no rule for this door".
 
 ### `dr tp-door-dest [<door>] [force]` (`dr tp-arrival`)
@@ -345,7 +347,24 @@ DR: MyPatch_DOOR.ini line 3: the way back from WhiterunBanneredMareCellar (door 
 DR: Door map: 5210 load door(s) in memory, 4120 of them without a linked door in memory. The checks only see doors that are in memory.
 ```
 
-(The numbers and names above are an example.) The same check runs when the game's data is loaded and after `dr reload`; every line goes to `DoorRedirect.log`. If it finds a problem, one notification appears after the first save loads: `DR: DoorRedirect found 1 problem(s) in patch files. Run 'dr check' in the console.` Notes alone don't notify. After `dr reload` that text is printed to the console. The console shows at most 40 finding lines; the rest are in the log. What each finding means: [[Troubleshooting and FAQ]].
+(The numbers and names above are an example.) Since 0.10, `dr check` also adds a note for each active entry whose door has a high or medium risk, and one when the `; DR-RISK` comments in the file no longer match:
+
+```
+DR: MyPatch_DOOR.ini line 3: door 0x3650E~Skyrim.esm: 1 high / 3 medium risk(s) (see the comments above the entry, or 'dr door-info 0x3650E~Skyrim.esm')
+DR: MyPatch_DOOR.ini line 3: door 0x3650E~Skyrim.esm: risk comments are out of date: run 'dr refresh-risks MyPatch'
+```
+
+A door that isn't in memory is summed up from the comments in the file. The same check runs when the game's data is loaded and after `dr reload`; every line goes to `DoorRedirect.log`. If it finds a problem, one notification appears after the first save loads: `DR: DoorRedirect found 1 problem(s) in patch files. Run 'dr check' in the console.` Notes alone don't notify. After `dr reload` that text is printed to the console. The console shows at most 40 finding lines; the rest are in the log. What each finding means: [[Troubleshooting and FAQ]].
+
+### `dr refresh-risks [<file>] [--<N>--]`
+
+Editing command (0.10). Rewrites the `; DR-RISK` comment lines above the entries of a patch file (`<file>` = name or `--<n>--`; default the open patch) from today's rules: all entries, or only entry N. The file is replaced in one safe step; notes, entries, line endings and a BOM stay as they were. Entries whose door isn't in memory are skipped.
+
+```
+DR: Risk comments in 'MyPatch': 2 entries rewritten, 1 already current, 1 skipped because the door isn't in memory (go near it and run the command again).
+```
+
+What the lines mean: [[Risky doors]].
 
 ### `dr set-who all|player|npcs`
 

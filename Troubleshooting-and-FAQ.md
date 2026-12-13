@@ -66,6 +66,17 @@ Notes (listed, but they don't notify):
 
 The checks only see doors that are in memory: persistent references and doors in cells that are loaded. The last line of `dr check` says how many doors were seen. A way into an interior from a cell that isn't loaded isn't counted, and an interior that isn't loaded and has no known door isn't reported as having no door out. If a "last way" problem looks wrong, check with `dr door-info` and `dr conflicts` on the other doors. `dr check` is not blocked by `bEnableEditing`.
 
+## Risk warnings and `; DR-RISK` comments (0.10)
+
+See [[Risky doors]] for what every rule means.
+
+- **"risk comments are out of date" in `dr check`.** The comments in the patch file differ from what the rules find now (a mod added a script or a quest alias, or the file was written before 0.10 and has none). Run `dr refresh-risks <file>` near the doors.
+- **`dr refresh-risks` skipped an entry.** Its door isn't in memory (its cell isn't loaded). Go there and run it again.
+- **A comment ends with `(vanilla catalogue; the cell wasn't loaded)`.** The cell the rule needs wasn't loaded, so the finding comes from the table built into the plugin for vanilla, DLC and Creation Club doors.
+- **`Risks note: the arrival door isn't in memory`.** The destination isn't known, so the destination rules (4, 6, 12) were not run.
+- **A warning for a quest that doesn't matter to me.** A finding only says that something is tied to the door or the place. Whether it matters depends on the quest. Delete the comment lines if you like; they are comments.
+- **The first risk command pauses the game for a moment.** The quests, story manager, scripts, factions and packages are read once and kept; the time is in `DoorRedirect.log` (`Risk scans took ... ms`). `dr reload` makes them run again.
+
 ## "Editing is turned off"
 
 ```

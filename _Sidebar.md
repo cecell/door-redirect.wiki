@@ -9,4 +9,5 @@
 - [[Placement modes]]
 - [[Facing and compass]]
 - [[JSON rules]]
+- [[Risky doors]]
 - [[Troubleshooting and FAQ]]

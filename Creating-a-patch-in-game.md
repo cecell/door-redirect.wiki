@@ -97,6 +97,16 @@ DR: Door registration canceled. Run 'dr add-door' to start registration or 'dr h
 
 While you are waiting, NPCs keep using doors normally.
 
+### The risk warning (0.10)
+
+When the door has a high or medium risk, the success text ends with a warning:
+
+```
+DR: Warning: this door has 4 risk(s) (1 high). Run 'dr door-info' for details. They will be written into the patch as comments.
+```
+
+`dr door-info` lists them. Nothing is blocked. See [[Risky doors]].
+
 ### Things you might see
 
 A door is already registered:
@@ -233,7 +243,13 @@ If the entry is in another file, its name follows: ` in 'OtherPatch'`. This is i
 dr write-patch my note about this entry
 ```
 
-The note is optional. It is written as a `;` comment line above the entry.
+The note is optional. It is written as a `;` comment line above the entry. Since 0.10, if the door has risks (a quest that holds the door, a script, a trigger box ...), one `; DR-RISK ...` comment line per finding follows the note, directly above the entry, and the console says how many were written:
+
+```
+DR: 3 risk comment(s) (1 high) were written above the entry ('; DR-RISK ...'). 'dr list-entries' shows them as a count; 'dr refresh-risks' rewrites them.
+```
+
+They are only comments; the entry works the same. How to read them: [[Risky doors]]. If the door isn't in memory when you write (you walked away), no risk comments are written and you are told; go near the door and run `dr refresh-risks`.
 
 ```
 DR: Patch for door 'Skyrim.esm':'0x16072' appended to patch file: 'MyPatch'
